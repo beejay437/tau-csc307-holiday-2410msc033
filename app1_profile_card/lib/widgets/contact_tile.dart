@@ -1,42 +1,57 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../models/student.dart';
 import '../theme/app_theme.dart';
 
-class ContactTile extends StatelessWidget {
+class ContactTile extends StatefulWidget {
   const ContactTile({super.key, required this.contact});
 
   final ContactInfo contact;
 
-  Future<void> _copy(BuildContext context) async {
-    await Clipboard.setData(ClipboardData(text: contact.value));
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('${contact.label} copied')));
+  @override
+  State<ContactTile> createState() => _ContactTileState();
+}
+
+class _ContactTileState extends State<ContactTile> {
+  bool _copied = false;
+  Timer? _resetTimer;
+
+  Future<void> _copy() async {
+    await Clipboard.setData(ClipboardData(text: widget.contact.value));
+    if (!mounted) return;
+
+    setState(() => _copied = true);
+    _resetTimer?.cancel();
+    _resetTimer = Timer(const Duration(milliseconds: 1600), () {
+      if (mounted) setState(() => _copied = false);
+    });
+  }
+
+  @override
+  void dispose() {
+    _resetTimer?.cancel();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final p = AppPalette.of(context);
+    final contact = widget.contact;
 
     return InkWell(
-      onTap: () => _copy(context),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      onTap: _copy,
+      hoverColor: p.accentSoft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: p.border)),
+        ),
         child: Row(
           children: [
-            Container(
-              width: 40,
-              height: 40,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: p.accentSoft,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(contact.icon, size: 20, color: p.accent),
-            ),
+            Icon(contact.icon, size: 22, color: p.ink),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -44,24 +59,95 @@ class ContactTile extends StatelessWidget {
                 children: [
                   Text(
                     contact.label,
-                    style: TextStyle(color: p.muted, fontSize: 13),
+                    style: TextStyle(
+                      fontFamily: AppText.mono,
+                      fontSize: 12,
+                      color: p.muted,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     contact.value,
                     style: TextStyle(
-                      color: p.ink,
-                      fontSize: 15,
+                      fontSize: 19,
                       fontWeight: FontWeight.w500,
+                      color: p.ink,
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
-            Icon(Icons.copy_rounded, size: 18, color: p.muted),
+            const SizedBox(width: 12),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 180),
+              child: _copied
+                  ? _CopiedBadge(key: const ValueKey('copied'), palette: p)
+                  : _CopyHint(key: const ValueKey('copy'), palette: p),
+            ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _CopyHint extends StatelessWidget {
+  const _CopyHint({super.key, required this.palette});
+
+  final AppPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palette;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.content_copy_outlined, size: 16, color: p.muted),
+        const SizedBox(width: 6),
+        Text(
+          'Copy',
+          style: TextStyle(
+            fontFamily: AppText.mono,
+            fontSize: 12,
+            color: p.muted,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CopiedBadge extends StatelessWidget {
+  const _CopiedBadge({super.key, required this.palette});
+
+  final AppPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palette;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: p.accent,
+        borderRadius: BorderRadius.circular(3),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.check, size: 14, color: p.onAccent),
+          const SizedBox(width: 4),
+          Text(
+            'Copied',
+            style: TextStyle(
+              fontFamily: AppText.mono,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: p.onAccent,
+            ),
+          ),
+        ],
       ),
     );
   }

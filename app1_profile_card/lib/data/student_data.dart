@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/student.dart';
 
@@ -17,11 +17,10 @@ const Student currentStudent = Student(
       label: 'Email',
       value: 'bolajiakintunde216@gmail.com',
     ),
-    // Placeholder number. Replace it if you want your real number shown.
     ContactInfo(
       icon: Icons.phone_outlined,
       label: 'Phone',
-      value: '+234 800 000 0000',
+      value: '+234 901 432 8386',
     ),
     ContactInfo(
       icon: Icons.code,

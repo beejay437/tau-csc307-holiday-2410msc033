@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ContactInfo {
   const ContactInfo({
@@ -36,5 +36,11 @@ class Student {
     final parts = fullName.trim().split(RegExp(r'\s+'));
     if (parts.length == 1) return parts.first[0].toUpperCase();
     return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+
+  /// Short code printed under the barcode, e.g. "TAU<<24<10MSC033<<300".
+  String get badgeCode {
+    final year = level.split(' ').first;
+    return 'TAU<<${matricNo.replaceAll('/', '<')}<<$year';
   }
 }
