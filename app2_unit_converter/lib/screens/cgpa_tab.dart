@@ -77,6 +77,7 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
                 cgpa: calculateCgpa(_courses),
                 units: totalUnits(_courses),
                 points: totalQualityPoints(_courses),
+                courseCount: _courses.length,
               ),
               const SizedBox(height: 36),
               SectionBlock(title: 'Add a course', child: _buildForm(p)),
@@ -152,7 +153,7 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
                   decoration: AppTheme.fieldDecoration(
                     context,
                     label: 'Credit units',
-                    hint: '1 to 10',
+                    hint: '0 to 10',
                   ),
                   validator: validateCreditUnits,
                 ),
@@ -221,11 +222,13 @@ class _SummaryBand extends StatelessWidget {
     required this.cgpa,
     required this.units,
     required this.points,
+    required this.courseCount,
   });
 
   final double? cgpa;
   final int units;
   final int points;
+  final int courseCount;
 
   @override
   Widget build(BuildContext context) {
@@ -275,7 +278,9 @@ class _SummaryBand extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       rounded == null
-                          ? 'Add a course to begin'
+                          ? (courseCount == 0
+                              ? 'Add a course to begin'
+                              : 'Add a course with credit units')
                           : degreeClass(rounded),
                       style: TextStyle(
                         fontFamily: AppText.mono,
@@ -402,6 +407,9 @@ class _CourseRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = AppPalette.of(context);
     final unitWord = course.units == 1 ? 'unit' : 'units';
+    final detail = course.units == 0
+        ? '0 units \u00B7 not counted in CGPA'
+        : '${course.units} $unitWord \u00B7 grade point ${course.gradePoint}';
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -444,7 +452,7 @@ class _CourseRow extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${course.units} $unitWord \u00B7 grade point ${course.gradePoint}',
+                  detail,
                   style: TextStyle(
                     fontFamily: AppText.mono,
                     fontSize: 12,

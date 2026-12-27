@@ -32,6 +32,22 @@ void main() {
       expect(calculateCgpa(courses), closeTo(2.5, 1e-9));
     });
 
+    test('a 0-unit course does not change the CGPA', () {
+      const courses = [
+        Course(name: 'MTH 101', units: 3, grade: 'A'),
+        Course(name: 'GST 101', units: 0, grade: 'F'),
+      ];
+
+      expect(totalUnits(courses), 3);
+      expect(calculateCgpa(courses), closeTo(5.0, 1e-9));
+    });
+
+    test('returns null when every course has 0 units', () {
+      const courses = [Course(name: 'GST 101', units: 0, grade: 'A')];
+
+      expect(calculateCgpa(courses), isNull);
+    });
+
     test('a single course gives its own grade point', () {
       const courses = [Course(name: 'MTH 101', units: 4, grade: 'D')];
 
@@ -92,13 +108,13 @@ void main() {
       expect(validateCreditUnits('3.5'), isNotNull);
     });
 
-    test('rejects zero, negatives and numbers above 10', () {
-      expect(validateCreditUnits('0'), isNotNull);
+    test('rejects negatives and numbers above 10', () {
       expect(validateCreditUnits('-2'), isNotNull);
       expect(validateCreditUnits('11'), isNotNull);
     });
 
-    test('accepts whole numbers from 1 to 10', () {
+    test('accepts whole numbers from 0 to 10', () {
+      expect(validateCreditUnits('0'), isNull);
       expect(validateCreditUnits('1'), isNull);
       expect(validateCreditUnits('3'), isNull);
       expect(validateCreditUnits('10'), isNull);

@@ -35,13 +35,14 @@ String? validateCourseName(String? value) {
   return null;
 }
 
-/// Form validator for credit units: a whole number from 1 to 10.
+/// Form validator for credit units: a whole number from 0 to 10. Some
+/// courses carry 0 units; they are allowed but do not count towards the CGPA.
 String? validateCreditUnits(String? value) {
   final text = value?.trim() ?? '';
   if (text.isEmpty) return 'Enter the credit units';
 
   final units = int.tryParse(text);
   if (units == null) return 'Use a whole number';
-  if (units < 1 || units > 10) return 'Units must be from 1 to 10';
+  if (units < 0 || units > 10) return 'Units must be from 0 to 10';
   return null;
 }
