@@ -111,4 +111,58 @@ void main() {
       expect(formatNumber(double.nan), '\u2014');
     });
   });
+
+  group('feet and inches, pounds and ounces', () {
+    final foot = unit('Length', 'ft');
+    final pound = unit('Mass', 'lb');
+    final kilogram = unit('Mass', 'kg');
+
+    test('6 ft 1 in is 6 + 1/12 feet', () {
+      expect(combineCompound(6, 1, 12), closeTo(6.0833333, 1e-6));
+    });
+
+    test('8 lb 4 oz is 8.25 pounds', () {
+      expect(combineCompound(8, 4, 16), closeTo(8.25, 1e-9));
+    });
+
+    test('a negative main value makes the whole thing negative', () {
+      expect(combineCompound(-6, 1, 12), closeTo(-6.0833333, 1e-6));
+    });
+
+    test('6 ft 1 in is 185.42 cm', () {
+      final feet = combineCompound(6, 1, 12);
+      final result = convert(feet, foot, unit('Length', 'cm'));
+      expect(result, closeTo(185.42, 1e-6));
+    });
+
+    test('splits a value into whole units and a remainder', () {
+      final parts = splitCompound(combineCompound(6, 1, 12), 12);
+      expect(parts.negative, isFalse);
+      expect(parts.whole, 6);
+      expect(parts.rest, closeTo(1.0, 1e-9));
+    });
+
+    test('rounds a remainder of almost a full unit up', () {
+      final parts = splitCompound(1.99999, 12);
+      expect(parts.whole, 2);
+      expect(parts.rest, 0);
+    });
+
+    test('splits negative values', () {
+      final parts = splitCompound(-5.5, 12);
+      expect(parts.negative, isTrue);
+      expect(parts.whole, 5);
+      expect(parts.rest, closeTo(6.0, 1e-9));
+    });
+
+    test('formats feet and pounds in two parts', () {
+      expect(formatCompound(6.0, foot), '6 ft 0 in');
+      expect(formatCompound(5.5, foot), '5 ft 6 in');
+      expect(formatCompound(8.25, pound), '8 lb 4 oz');
+    });
+
+    test('units without a smaller part give no compound text', () {
+      expect(formatCompound(2.0, kilogram), isNull);
+    });
+  });
 }

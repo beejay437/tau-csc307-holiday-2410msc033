@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/course.dart';
+import '../models/degree_band.dart';
 import '../services/cgpa_calculator.dart';
 import '../theme/app_theme.dart';
 import '../widgets/section_block.dart';
@@ -38,7 +39,7 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
     setState(() {
       _courses.add(
         Course(
-          name: _nameController.text.trim(),
+          name: _nameController.text.trim().toUpperCase(),
           units: int.parse(_unitsController.text.trim()),
           grade: _grade,
         ),
@@ -131,9 +132,10 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
           TextFormField(
             controller: _nameController,
             textInputAction: TextInputAction.next,
+            textCapitalization: TextCapitalization.characters,
             decoration: AppTheme.fieldDecoration(
               context,
-              label: 'Course code or title',
+              label: 'Course code',
               hint: 'e.g. MTH 301',
             ),
             validator: validateCourseName,
@@ -212,7 +214,8 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
   }
 }
 
-/// The big orange block with the CGPA, total units and total quality points.
+/// The big orange block with the CGPA, total units, total quality points and
+/// a ruler that shows which class of degree the CGPA falls in.
 class _SummaryBand extends StatelessWidget {
   const _SummaryBand({
     required this.cgpa,
@@ -239,57 +242,120 @@ class _SummaryBand extends StatelessWidget {
         borderRadius: BorderRadius.circular(4),
         border: Border.all(color: p.ink, width: 1.5),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Your CGPA',
-                  style: TextStyle(
-                    fontFamily: AppText.mono,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: p.onAccent,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  rounded == null ? '0.00' : rounded.toStringAsFixed(2),
-                  style: TextStyle(
-                    fontFamily: AppText.display,
-                    fontSize: 76,
-                    fontWeight: FontWeight.w700,
-                    height: 1.0,
-                    color: p.onAccent,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  rounded == null
-                      ? 'Add a course to begin'
-                      : degreeClass(rounded),
-                  style: TextStyle(
-                    fontFamily: AppText.mono,
-                    fontSize: 13,
-                    color: p.onAccent,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Column(
+          Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              _Stat(label: 'Units', value: '$units', color: p.onAccent),
-              const SizedBox(height: 12),
-              _Stat(label: 'Points', value: '$points', color: p.onAccent),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Your CGPA',
+                      style: TextStyle(
+                        fontFamily: AppText.mono,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: p.onAccent,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      rounded == null ? '0.00' : rounded.toStringAsFixed(2),
+                      style: TextStyle(
+                        fontFamily: AppText.display,
+                        fontSize: 76,
+                        fontWeight: FontWeight.w700,
+                        height: 1.0,
+                        color: p.onAccent,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      rounded == null
+                          ? 'Add a course to begin'
+                          : degreeClass(rounded),
+                      style: TextStyle(
+                        fontFamily: AppText.mono,
+                        fontSize: 13,
+                        color: p.onAccent,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  _Stat(label: 'Units', value: '$units', color: p.onAccent),
+                  const SizedBox(height: 12),
+                  _Stat(label: 'Points', value: '$points', color: p.onAccent),
+                ],
+              ),
             ],
           ),
+          const SizedBox(height: 20),
+          _ClassRuler(
+            activeIndex: rounded == null ? null : degreeBandIndex(rounded),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+/// A ruler drawn to scale from 0 to 5, one segment per class of degree. The
+/// segment your CGPA falls in is filled in.
+class _ClassRuler extends StatelessWidget {
+  const _ClassRuler({required this.activeIndex});
+
+  final int? activeIndex;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
+
+    return Container(
+      height: 32,
+      decoration: BoxDecoration(
+        border: Border.all(color: p.ink, width: 1.5),
+        borderRadius: BorderRadius.circular(3),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(1.5),
+        child: Row(
+          children: [
+            for (var i = 0; i < degreeBands.length; i++)
+              Expanded(
+                // Segment width is proportional to the size of the band.
+                flex: ((degreeBands[i].max - degreeBands[i].min) * 100).round(),
+                child: Container(
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: i == activeIndex ? p.ink : Colors.transparent,
+                    border: i == 0
+                        ? null
+                        : Border(left: BorderSide(color: p.ink, width: 1.5)),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      degreeBands[i].label,
+                      style: TextStyle(
+                        fontFamily: AppText.mono,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: i == activeIndex ? p.background : p.onAccent,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

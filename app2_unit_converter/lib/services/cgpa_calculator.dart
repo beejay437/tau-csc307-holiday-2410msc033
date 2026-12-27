@@ -1,4 +1,5 @@
 import '../models/course.dart';
+import '../models/degree_band.dart';
 
 int totalUnits(List<Course> courses) {
   return courses.fold<int>(0, (sum, course) => sum + course.units);
@@ -16,22 +17,20 @@ double? calculateCgpa(List<Course> courses) {
   return totalQualityPoints(courses) / units;
 }
 
-/// Class of degree on the 5-point scale. Change these cut-offs if your
-/// department uses a different scale.
-String degreeClass(double cgpa) {
-  if (cgpa >= 4.5) return 'First Class';
-  if (cgpa >= 3.5) return 'Second Class Upper';
-  if (cgpa >= 2.4) return 'Second Class Lower';
-  if (cgpa >= 1.5) return 'Third Class';
-  if (cgpa >= 1.0) return 'Pass';
-  return 'Fail';
+/// Index of the degree band a CGPA falls in (see degreeBands).
+int degreeBandIndex(double cgpa) {
+  final index = degreeBands.lastIndexWhere((band) => cgpa >= band.min);
+  return index < 0 ? 0 : index;
 }
+
+/// Class of degree for a CGPA, e.g. "Second Class Upper".
+String degreeClass(double cgpa) => degreeBands[degreeBandIndex(cgpa)].name;
 
 /// Form validator for the course name. Returns an error message, or null when
 /// the value is fine.
 String? validateCourseName(String? value) {
   final text = value?.trim() ?? '';
-  if (text.isEmpty) return 'Enter a course code or title';
+  if (text.isEmpty) return 'Enter a course code';
   if (text.length > 40) return 'Keep it under 40 characters';
   return null;
 }

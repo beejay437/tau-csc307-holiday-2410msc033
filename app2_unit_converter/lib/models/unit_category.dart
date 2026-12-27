@@ -9,21 +9,38 @@ class UnitDef {
     required this.symbol,
     required this.toBase,
     required this.fromBase,
+    this.subSymbol,
+    this.subPerUnit,
   });
 
   /// A unit that is a fixed multiple of the base unit, e.g. 1 km = 1000 m.
-  UnitDef.linear(String name, String symbol, double factor)
-      : this(
+  /// Feet and pounds also pass [subSymbol] and [subPerUnit] (12 in = 1 ft,
+  /// 16 oz = 1 lb) so they can be typed as "6 ft 1 in" or "8 lb 4 oz".
+  UnitDef.linear(
+    String name,
+    String symbol,
+    double factor, {
+    String? subSymbol,
+    int? subPerUnit,
+  }) : this(
           name: name,
           symbol: symbol,
           toBase: (value) => value * factor,
           fromBase: (base) => base / factor,
+          subSymbol: subSymbol,
+          subPerUnit: subPerUnit,
         );
 
   final String name;
   final String symbol;
   final double Function(double) toBase;
   final double Function(double) fromBase;
+
+  /// The smaller unit this one splits into, e.g. "in" for feet. Null if none.
+  final String? subSymbol;
+
+  /// How many of the smaller unit make one of this unit, e.g. 12 for feet.
+  final int? subPerUnit;
 }
 
 class UnitCategory {
@@ -51,7 +68,7 @@ final List<UnitCategory> unitCategories = [
       UnitDef.linear('Millimetre', 'mm', 0.001),
       UnitDef.linear('Mile', 'mi', 1609.344),
       UnitDef.linear('Yard', 'yd', 0.9144),
-      UnitDef.linear('Foot', 'ft', 0.3048),
+      UnitDef.linear('Foot', 'ft', 0.3048, subSymbol: 'in', subPerUnit: 12),
       UnitDef.linear('Inch', 'in', 0.0254),
     ],
   ),
@@ -62,7 +79,7 @@ final List<UnitCategory> unitCategories = [
       UnitDef.linear('Kilogram', 'kg', 1),
       UnitDef.linear('Gram', 'g', 0.001),
       UnitDef.linear('Tonne', 't', 1000),
-      UnitDef.linear('Pound', 'lb', 0.45359237),
+      UnitDef.linear('Pound', 'lb', 0.45359237, subSymbol: 'oz', subPerUnit: 16),
       UnitDef.linear('Ounce', 'oz', 0.028349523125),
     ],
   ),
