@@ -7,6 +7,9 @@ void main() {
     await tester.pumpWidget(const ExpenseApp());
 
     expect(find.text('Balance'), findsOneWidget);
+
+    // The list builds its rows lazily, so scroll down until the heading exists.
+    await tester.scrollUntilVisible(find.text('Transactions (6)'), 300);
     expect(find.text('Transactions (6)'), findsOneWidget);
   });
 
