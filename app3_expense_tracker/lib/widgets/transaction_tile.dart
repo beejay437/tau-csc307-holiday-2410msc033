@@ -71,7 +71,7 @@ class TransactionTile extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Text(
-            '$sign${formatNaira(transaction.amount)}',
+        '$sign\u2009${formatNaira(transaction.amount)}',
             style: TextStyle(
               fontFamily: AppText.display,
               fontSize: 24,
