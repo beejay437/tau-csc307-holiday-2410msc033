@@ -18,7 +18,7 @@ This repository holds my four Flutter apps for CSC 307: Mobile App Development w
 | --- | --- | --- | --- |
 | 1 | Student Digital ID & Profile Card | `app1_profile_card/` | Done |
 | 2 | Smart Unit & CGPA Calculator | `app2_unit_converter/` | Done |
-| 3 | Personal Expense & Budget Tracker | `app3_expense_tracker/` | Not started |
+| 3 | Personal Expense & Budget Tracker | `app3_expense_tracker/` | Done |
 | 4 | Offline Notes & Task Manager | `app4_notes_app/` | Not started |
 
 ## Project layout
@@ -28,27 +28,19 @@ tau-csc307-holiday-2410msc033/
 ├── README.md
 ├── app1_profile_card/
 │   ├── assets/fonts/
-│   ├── lib/
-│   │   ├── data/
-│   │   ├── models/
-│   │   ├── screens/
-│   │   ├── theme/
-│   │   ├── widgets/
-│   │   └── main.dart
+│   ├── lib/ (data, models, screens, theme, widgets, main.dart)
 │   ├── test/
 │   └── screenshots/
 ├── app2_unit_converter/
 │   ├── assets/fonts/
-│   ├── lib/
-│   │   ├── models/
-│   │   ├── screens/
-│   │   ├── services/
-│   │   ├── theme/
-│   │   ├── widgets/
-│   │   └── main.dart
+│   ├── lib/ (models, screens, services, theme, widgets, main.dart)
 │   ├── test/
 │   └── screenshots/
 ├── app3_expense_tracker/
+│   ├── assets/fonts/
+│   ├── lib/ (data, models, screens, services, theme, utils, widgets, main.dart)
+│   ├── test/
+│   └── screenshots/
 └── app4_notes_app/
 ```
 
@@ -93,3 +85,21 @@ Features:
 - CGPA calculator on the 5-point scale: add and remove courses, validated inputs (credit units must be a whole number from 0 to 10, and 0-unit courses are not counted), and a ruler showing the class of degree.
 - Follows the device's light or dark setting.
 - Unit and widget tests: `cd app2_unit_converter` then `flutter test`.
+
+### App 3: Personal Expense & Budget Tracker
+
+| Home | Add expense | Add income |
+| --- | --- | --- |
+| ![Home](app3_expense_tracker/screenshots/home.png) | ![Add expense](app3_expense_tracker/screenshots/add.png) | ![Add income](app3_expense_tracker/screenshots/add-income.png) |
+
+| Swipe to delete with Undo | Filtered to expenses |
+| --- | --- |
+| ![Undo](app3_expense_tracker/screenshots/undo.png) | ![Filter](app3_expense_tracker/screenshots/filter.png) |
+
+Features:
+
+- Home summary with balance, income and expenses (in naira), and a "Where it went" breakdown of spending by category.
+- A separate Add transaction screen with validated title and amount, a category picker and a date picker.
+- Filtering by type (all, income, expenses) and by category.
+- Swipe a row left to delete it; an Undo message puts it back in the same place.
+- Starts with sample data. Unit tests for totals, filters, formatting and validators: `cd app3_expense_tracker` then `flutter test`.
