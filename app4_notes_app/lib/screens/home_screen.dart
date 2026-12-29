@@ -8,6 +8,7 @@ import '../theme/app_theme.dart';
 import '../widgets/app_snack_bar.dart';
 import '../widgets/note_card.dart';
 import '../widgets/note_filter_bar.dart';
+import '../widgets/summary_band.dart';
 import 'note_editor_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -199,17 +200,20 @@ class _HomeScreenState extends State<HomeScreen> {
     // Recomputed on every keystroke, so the list narrows as you type.
     final visible = filterNotes(_notes, query: _query, filter: _filter);
     final openTasks = _notes.where((n) => n.isTask && !n.isDone).length;
+    final doneTasks = _notes.where((n) => n.isTask && n.isDone).length;
+    final noteCount = _notes.where((n) => !n.isTask).length;
     final searching = _query.trim().isNotEmpty;
-
-    final summary = searching
-        ? '${visible.length} of ${_notes.length} match'
-        : '${_notes.length} items \u00B7 $openTasks open '
-            '${openTasks == 1 ? 'task' : 'tasks'}';
 
     return ListView(
       // Extra space at the bottom so the New button never covers a card.
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 110),
       children: [
+        SummaryBand(
+          openTasks: openTasks,
+          doneTasks: doneTasks,
+          noteCount: noteCount,
+        ),
+        const SizedBox(height: 20),
         TextField(
           controller: _searchController,
           onChanged: (value) => setState(() => _query = value),
@@ -237,12 +241,18 @@ class _HomeScreenState extends State<HomeScreen> {
           selected: _filter,
           onChanged: (filter) => setState(() => _filter = filter),
         ),
-        const SizedBox(height: 14),
-        Text(
-          summary,
-          style: TextStyle(fontFamily: AppText.mono, fontSize: 12, color: p.muted),
-        ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
+        if (searching) ...[
+          Text(
+            '${visible.length} of ${_notes.length} match',
+            style: TextStyle(
+              fontFamily: AppText.mono,
+              fontSize: 12,
+              color: p.muted,
+            ),
+          ),
+          const SizedBox(height: 14),
+        ],
         ..._buildCards(p, visible, searching),
       ],
     );
@@ -255,17 +265,24 @@ class _HomeScreenState extends State<HomeScreen> {
           : (searching
               ? 'No results for "${_query.trim()}".'
               : 'Nothing here yet.');
-      return [
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 24),
-          child: Text(message, style: TextStyle(fontSize: 16, color: p.muted)),
-        ),
-      ];
+      return [_EmptyState(message: message)];
     }
 
     final today = DateTime.now();
-    return [
-      for (final note in visible)
+    // "Pinned" and "Others" labels, only when both groups are on screen.
+    final showGroups = !searching &&
+        visible.any((n) => n.isPinned) &&
+        visible.any((n) => !n.isPinned);
+
+    final widgets = <Widget>[];
+    for (var i = 0; i < visible.length; i++) {
+      final note = visible[i];
+
+      if (showGroups && (i == 0 || visible[i - 1].isPinned != note.isPinned)) {
+        widgets.add(_GroupLabel(note.isPinned ? 'Pinned' : 'Others'));
+      }
+
+      widgets.add(
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Dismissible(
@@ -303,6 +320,58 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ),
-    ];
+      );
+    }
+    return widgets;
+  }
+}
+
+class _GroupLabel extends StatelessWidget {
+  const _GroupLabel(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 10),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontFamily: AppText.mono,
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+          color: p.muted,
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 40),
+      child: Column(
+        children: [
+          Icon(Icons.edit_note, size: 48, color: p.muted),
+          const SizedBox(height: 12),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 16, color: p.muted),
+          ),
+        ],
+      ),
+    );
   }
 }

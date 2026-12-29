@@ -100,13 +100,27 @@ class NoteCard extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: 10),
-                    Text(
-                      '$kind \u00B7 ${describeDate(note.updatedAt, today)}',
-                      style: TextStyle(
-                        fontFamily: AppText.mono,
-                        fontSize: 12,
-                        color: p.muted,
-                      ),
+                    Row(
+                      children: [
+                        Icon(
+                          note.isTask ? Icons.task_alt : Icons.notes,
+                          size: 14,
+                          color: p.muted,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            '$kind \u00B7 ${describeDate(note.updatedAt, today)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: AppText.mono,
+                              fontSize: 12,
+                              color: p.muted,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
