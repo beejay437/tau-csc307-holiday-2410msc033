@@ -10,6 +10,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Welcome to your notes'), findsOneWidget);
+    // The list builds its cards lazily, so scroll down until the next one
+    // exists. The search box has a tiny scroller of its own, so name the list's.
+    await tester.scrollUntilVisible(
+      find.text('Buy data bundle'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Buy data bundle'), findsOneWidget);
   });
 
